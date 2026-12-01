@@ -212,7 +212,7 @@ class training:
         self.clf = clf
         self.current_result = resultim
 
-    def select_feat_slice(TSarr,feat_name,c1,p1,c2,p2):
+    def select_feat_slice(self, TSarr,feat_name,c1,p1,c2,p2):
         feat = TSarr[feat_name]
         if c1 == 'x' and c2 == 'time':
             feat = feat.sel(x = p1, t = p2)
@@ -222,7 +222,7 @@ class training:
             feat = feat.sel(z = p1, t = p2)
         return feat
 
-    def select_feat_slice_stat(TSarr,feat_name,c1,p1):
+    def select_feat_slice_stat(self, TSarr,feat_name,c1,p1):
         feat = TSarr[feat_name]
         if c1 == 'x':
             feat = feat.sel(x = p1)
@@ -238,13 +238,13 @@ class training:
         #time dependent
         feat_stack = []
         for feat_name in self.feature_names:
-            feat = select_feat_slice(self.feature_xarray_listed,feat_name,c1,p1,c2,p2)
+            feat = self.select_feat_slice(self.feature_xarray_listed,feat_name,c1,p1,c2,p2)
             # feat = calculate_feature(feat)
             feat_stack.append(feat) 
         #time independent
         # feat_stack_stat = []
         for feat_name in self.feature_names_time_independent:
-            feat = select_feat_slice_stat(SELF.feature_xarray_listed_time_independent,feat_name,c1,p1)
+            feat = self.select_feat_slice_stat(self.feature_xarray_listed_time_independent,feat_name,c1,p1)
             # feat = calculate_feature(feat)
             feat_stack.append(feat)
         feat_stack = dask.array.stack(feat_stack, axis = -1)
