@@ -91,16 +91,15 @@ cfg.set({'distributed.scheduler.worker-ttl': None, # Workaround so that dask doe
 host = socket.gethostname()
 print(host)
 
-if host[:3] == 'hpc': # 
-    temppath = '/tmp/robert'
+if host[:3] == 'hpc': #
+    temppath = '/tmp_14_days/robert'
     memlim = '780GB'
     home = ESRFhome 
     pytrainpath = os.path.join(home,'lib/pytrainseg')
 else:
     print('host '+host+' currently not supported')
-    
 
-scheduler_dict = json.load(open(os.path.join(home, 'scheduler_wood.json'),'r'))
+scheduler_dict = json.load(open(os.path.join(home, 'scheduler.json'),'r'))
 scheduler_address = scheduler_dict['address']
 # get the ML functions, TODO: make a library once it works/is in a stable state
 
@@ -120,7 +119,7 @@ dim1 = 36 #better use multiple of chunk size !?  <-- tune this parameter to mini
 #############
 
 
-dask.config.config['temporary-directory'] = temppath
+#dask.config.config['temporary-directory'] = training_path
 def boot_client(dashboard_address=':35000', memory_limit = memlim, n_workers=2, scheduler_address = scheduler_address): # 2 workers appears to be the optimum, will still distribute over the full machine
     # tempfolder = temppath  #a big SSD is a major adavantage to allow spill to disk and still be efficient. large dataset might crash with too small SSD or be slow with normal HDD
     #cluster = LocalCluster(dashboard_address=dashboard_address, memory_limit = memory_limit, n_workers=n_workers, silence_logs=logging.ERROR) #settings optimised for mpc2959, play around if needed, if you know nothing else is using RAM then you can almost go to the limit
@@ -184,7 +183,7 @@ TS.feat_data = IF.feature_xarray
 IF.combined_feature_names = list(IF.feature_names) + list(IF.feature_names_time_independent)
 TS.combined_feature_names = IF.combined_feature_names
 
-clf = pickle.load(open(clf_path),'rb')
+clf = pickle.load(open(clf_path,'rb'))
 clf.n_jobs = 64
 feat = TS.feat_data['feature_stack']
 feat_idp = TS.feat_data['feature_stack_time_independent']
@@ -248,7 +247,6 @@ if os.path.exists(piecepath):
         restart_j = int(np.max(np.argmin(ij_mat, axis=1)))
 
 print('restarting at:',restart_i, restart_j)
-
 # restart_i = 0
 # restart_j = 14
 
@@ -285,7 +283,7 @@ for i in range(restart_i,imax):
         shp_orig = part.shape
         ### add the time coordinate
         if use_time_coord:
-            loc_t = np.ones(shp_orig[:-1], dtype = part.dtype) * np.arange(shp_orig[3], dtype=part.dytpe)
+            loc_t = np.ones(shp_orig[:-1], dtype = part.dtype) * np.arange(shp_orig[3], dtype=part.dtype)
             part = np.concatenate([part, loc_t[...,None]], axis=-1)
         num_feat = part.shape[-1]  
         part = part.reshape(-1,num_feat)
